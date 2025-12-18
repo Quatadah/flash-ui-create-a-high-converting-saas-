@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HYDRGYR | Liquid Intelligence AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --mercury-gradient: linear-gradient(135deg, #e0e0e0 0%, #ffffff 25%, #8e8e8e 50%, #ffffff 75%, #a1a1a1 100%);
+            --mercury-static: #d1d1d1;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.12);
+            --accent: #fff;
+            --text-dim: #888;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Texture Overlay */
+        .grain {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Kinetic Mercury Backgrounds */
+        .blob-container {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            filter: blur(80px);
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            background: var(--mercury-gradient);
+            border-radius: 50%;
+            opacity: 0.15;
+            animation: flow 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes flow {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(10vw, 20vh) scale(1.2); }
+            100% { transform: translate(-5vw, 10vh) scale(0.8); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--mercury-gradient);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--mercury-gradient);
+            color: #000;
+            padding: 0.8rem 1.8rem;
+            border-radius: 100px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,255,255,0.15);
+            filter: brightness(1.1);
+        }
+
+        /* Hero Section */
+        section {
+            padding: 8rem 10% 4rem;
+            position: relative;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            line-height: 0.9;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: linear-gradient(180deg, #fff 0%, #666 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.04em;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin-bottom: 3rem;
+        }
+
+        .hero-visual {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            z-index: -1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mercury-sphere {
+            width: 400px;
+            height: 400px;
+            background: var(--mercury-gradient);
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            filter: drop-shadow(0 0 50px rgba(255,255,255,0.2));
+            animation: liquid 8s infinite ease-in-out;
+            opacity: 0.8;
+        }
+
+        @keyframes liquid {
+            0%, 100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; transform: rotate(0deg) scale(1); }
+            33% { border-radius: 60% 40% 30% 70% / 50% 30% 70% 50%; transform: rotate(120deg) scale(1.1); }
+            66% { border-radius: 30% 70% 50% 50% / 70% 50% 30% 60%; transform: rotate(240deg) scale(0.9); }
+        }
+
+        /* Social Proof / Logos */
+        .logos {
+            padding: 4rem 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            display: flex;
+            gap: 4rem;
+            white-space: nowrap;
+        }
+
+        .logo-track {
+            display: flex;
+            gap: 6rem;
+            animation: scroll 30s linear infinite;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .logo-track span {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.2);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .feature-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 3rem;
+            border-radius: 24px;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(255,255,255,0.4);
+            transform: translateY(-10px);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .feature-card p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--mercury-gradient);
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Testimonials */
+        .testimonial-section {
+            background: #0a0a0a;
+            border-radius: 40px;
+            margin: 4rem 2rem;
+            padding: 6rem 10%;
+            text-align: center;
+        }
+
+        .quote {
+            font-size: 2rem;
+            font-weight: 300;
+            font-style: italic;
+            margin-bottom: 2rem;
+            color: #ccc;
+        }
+
+        .author {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .author-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--mercury-gradient);
+        }
+
+        /* Footer */
+        footer {
+            padding: 6rem 10% 3rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 4rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-col h4 {
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-col ul li a {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--accent);
+        }
+
+        .copy {
+            grid-column: 1 / -1;
+            padding-top: 4rem;
+            text-align: center;
+            color: #444;
+            font-size: 0.8rem;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            nav { padding: 1rem; }
+            .nav-links { display: none; }
+            .hero h1 { font-size: 3.5rem; }
+            footer { grid-template-columns: 1fr 1fr; }
+            .mercury-sphere { width: 250px; height: 250px; }
+        }
+
+        /* Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s, width 0.3s, height 0.3s;
+            mix-blend-mode: difference;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grain"></div>
+    <div class="cursor" id="cursor"></div>
+
+    <div class="blob-container">
+        <div class="blob" style="width: 400px; height: 400px; top: 10%; left: -5%;"></div>
+        <div class="blob" style="width: 500px; height: 500px; bottom: 5%; right: -10%; animation-delay: -5s;"></div>
+    </div>
+
+    <nav>
+        <div class="logo">
+            <div class="logo-icon"></div>
+            HYDRGYR
+        </div>
+        <div class="nav-links">
+            <a href="#features">Solutions</a>
+            <a href="#intelligence">Intelligence</a>
+            <a href="#enterprise">Enterprise</a>
+            <a href="#pricing">Pricing</a>
+        </div>
+        <button class="btn-primary">Get Access</button>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-visual">
+            <div class="mercury-sphere"></div>
+        </div>
+        <h1 class="reveal">Fluid AI For<br>Unstable Markets</h1>
+        <p class="reveal">Harness the kinetic energy of molten intelligence. Hydrgyr flows through your data, reshaping insights in real-time with zero friction.</p>
+        <div class="reveal">
+            <button class="btn-primary" style="padding: 1.2rem 3rem; font-size: 1.1rem;">Start Flowing Free</button>
+        </div>
+    </section>
+
+    <div class="logos">
+        <div class="logo-track">
+            <span>NEBULA.OS</span>
+            <span>QUANTUM_CORE</span>
+            <span>AETHER_NET</span>
+            <span>VORTEX.AI</span>
+            <span>FLUX_DESIGN</span>
+            <span>NEBULA.OS</span>
+            <span>QUANTUM_CORE</span>
+            <span>AETHER_NET</span>
+            <span>VORTEX.AI</span>
+            <span>FLUX_DESIGN</span>
+        </div>
+    </div>
+
+    <section id="features">
+        <h2 style="font-family: 'Space Grotesk'; font-size: 3rem; text-align: center; margin-bottom: 1rem;">Engineered Motion</h2>
+        <p style="text-align: center; color: var(--text-dim); margin-bottom: 4rem;">Traditional SaaS is rigid. We are liquid.</p>
+        
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <div class="feature-icon"></div>
+                <h3>Viscous Processing</h3>
+                <p>Data doesn't just process; it flows. Our proprietary engine adapts to workload spikes by liquefying resource allocation dynamically.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon"></div>
+                <h3>Reflective Insights</h3>
+                <p>Real-time mirroring of your entire ecosystem. See changes before they solidify into problems with mercury-fast predictive modeling.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon"></div>
+                <h3>Cohesive Security</h3>
+                <p>A self-healing security perimeter that flows back together instantly when attacked. Unbreakable surface tension for your sensitive data.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonial-section reveal">
+        <p class="quote">"Hydrgyr shifted our entire analytical framework from rigid quarterly reports to a living, breathing stream of intelligence. It’s like seeing through metal."</p>
+        <div class="author">
+            <div class="author-img"></div>
+            <div style="text-align: left;">
+                <div style="font-weight: 700;">Julian Thorne</div>
+                <div style="color: var(--text-dim); font-size: 0.8rem;">Head of Strategy, Aether Net</div>
+            </div>
+        </div>
+    </section>
+
+    <section style="text-align: center; padding: 10rem 10%;">
+        <h2 style="font-family: 'Space Grotesk'; font-size: 4rem; margin-bottom: 2rem;">Ready to break the mold?</h2>
+        <button class="btn-primary" style="padding: 1.5rem 4rem; font-size: 1.2rem;">Join the Alpha</button>
+    </section>
+
+    <footer>
+        <div class="footer-col">
+            <div class="logo" style="margin-bottom: 2rem;">
+                <div class="logo-icon"></div>
+                HYDRGYR
+            </div>
+            <p style="color: var(--text-dim); font-size: 0.9rem; max-width: 250px;">The next state of matter for enterprise artificial intelligence.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Product</h4>
+            <ul>
+                <li><a href="#">Kinetic Flow</a></li>
+                <li><a href="#">Surface Tension</a></li>
+                <li><a href="#">Mirror API</a></li>
+                <li><a href="#">Integrations</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Company</h4>
+            <ul>
+                <li><a href="#">Our Vision</a></li>
+                <li><a href="#">Careers</a></li>
+                <li><a href="#">Media Kit</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Legal</h4>
+            <ul>
+                <li><a href="#">Privacy</a></li>
+                <li><a href="#">Terms</a></li>
+                <li><a href="#">Security</a></li>
+            </ul>
+        </div>
+        <div class="copy">
+            &copy; 2024 HYDRGYR LABS. ALL RIGHTS RESERVED. LIQUID ASSETS ONLY.
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.querySelectorAll('a, button').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'scale(2.5)';
+                cursor.style.background = 'white';
+            });
+            item.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'scale(1)';
+                cursor.style.background = 'transparent';
+            });
+        });
+
+        // Reveal Animation Logic
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Liquid Text Effect (Optional subtle interaction)
+        document.querySelector('.hero h1').addEventListener('mousemove', (e) => {
+            const { offsetX, offsetY, target } = e;
+            const { clientWidth, clientHeight } = target;
+            const xPos = (offsetX / clientWidth) - 0.5;
+            const yPos = (offsetY / clientHeight) - 0.5;
+            
+            target.style.textShadow = `${xPos * 20}px ${yPos * 20}px 30px rgba(255,255,255,0.3)`;
+        });
+
+        document.querySelector('.hero h1').addEventListener('mouseleave', (e) => {
+            e.target.style.textShadow = 'none';
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
